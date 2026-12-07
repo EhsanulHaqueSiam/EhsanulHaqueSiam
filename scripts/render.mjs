@@ -213,10 +213,12 @@ function heroCity() {
   // Sit right of the tower, or left of it when that would cover the moon or run off the card
   const right = Math.min(W - tw - 16, bx + 14);
   const hitsMoon = right < mx + R * 1.4 && right + tw > mx - R * 1.4 && btop - 46 < my + R * 1.4;
+  // On a collision the tag drops below the moon, left of the tower so it clears the antenna
   const tx = hitsMoon ? Math.max(16, bx - tw - 8) : right;
-  s.add(rr(tx, btop - 46, tw, 22, 7, "rgba(15,15,20,0.88)", "rgba(255,255,255,0.1)"));
-  s.add(`<circle cx="${tx + 11}" cy="${btop - 35}" r="3" fill="#f87171"/>`);
-  s.text(tx + 19, btop - 31, tagText, { f: "i500", size: 11, fill: "#e4e4e7" });
+  const ty = hitsMoon ? Math.max(btop - 46, my + R * 1.5) : btop - 46;
+  s.add(rr(tx, f1(ty), tw, 22, 7, "rgba(15,15,20,0.88)", "rgba(255,255,255,0.1)"));
+  s.add(`<circle cx="${tx + 11}" cy="${f1(ty + 11)}" r="3" fill="#f87171"/>`);
+  s.text(tx + 19, f1(ty + 15), tagText, { f: "i500", size: 11, fill: "#e4e4e7" });
   // copy
   const pill = "Dhaka, UTC+6 · open to AI/ML roles";
   s.add(rr(32.5, 32.5, 34 + measure(pill, "i500", 13) + 14, 30, 15, "rgba(255,255,255,0.06)", "rgba(255,255,255,0.1)"));
