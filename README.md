@@ -1,35 +1,35 @@
-<a href="https://ehsanulhaquesiam.netlify.app"><img src="assets/hero.svg" width="100%" alt="Ehsanul Haque Siam. AI engineer and published researcher in Dhaka. A night city drawn from this year's contributions, one building per week."/></a>
+<a href="https://ehsanulhaquesiam.netlify.app"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/hero.svg"><img src="assets/light/hero.svg" width="100%" alt="Ehsanul Haque Siam. AI engineer and published researcher in Dhaka. A night city drawn from this year's contributions, one building per week."></picture></a>
 
 <p align="center">
-<a href="https://ehsanulhaquesiam.netlify.app"><img src="assets/link-portfolio.svg" height="40" alt="Portfolio"/></a>
-<a href="https://ehsanulhaquesiam.netlify.app/resume.pdf"><img src="assets/link-resume.svg" height="40" alt="Resume"/></a>
-<a href="https://www.linkedin.com/in/ehsanulhaquesiam/"><img src="assets/link-linkedin.svg" height="40" alt="LinkedIn"/></a>
-<a href="https://scholar.google.com/citations?user=oX8D-pEAAAAJ&hl=en"><img src="assets/link-scholar.svg" height="40" alt="Google Scholar"/></a>
-<a href="https://x.com/siamships"><img src="assets/link-x.svg" height="40" alt="X"/></a>
-<a href="mailto:ehsanul.siamdev@gmail.com"><img src="assets/link-email.svg" height="40" alt="Email"/></a>
+<a href="https://ehsanulhaquesiam.netlify.app"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-portfolio.svg"><img src="assets/light/link-portfolio.svg" height="47" alt="Portfolio"></picture></a>
+<a href="https://ehsanulhaquesiam.netlify.app/resume.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-resume.svg"><img src="assets/light/link-resume.svg" height="47" alt="Resume"></picture></a>
+<a href="https://www.linkedin.com/in/ehsanulhaquesiam/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-linkedin.svg"><img src="assets/light/link-linkedin.svg" height="47" alt="LinkedIn"></picture></a>
+<a href="https://scholar.google.com/citations?user=oX8D-pEAAAAJ&hl=en"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-scholar.svg"><img src="assets/light/link-scholar.svg" height="47" alt="Google Scholar"></picture></a>
+<a href="https://x.com/siamships"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-x.svg"><img src="assets/light/link-x.svg" height="47" alt="X"></picture></a>
+<a href="mailto:ehsanul.siamdev@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-email.svg"><img src="assets/light/link-email.svg" height="47" alt="Email"></picture></a>
 </p>
 
 <p align="center">
-<a href="https://github.com/EhsanulHaqueSiam?tab=repositories&sort=pushed"><img src="assets/shipping.svg" width="49%" alt="Contributions in the last year, streak, last push and pull requests"/></a>
-<a href="https://github.com/EhsanulHaqueSiam?tab=repositories"><img src="assets/languages.svg" width="49%" alt="Languages across public repositories"/></a>
+<a href="https://github.com/EhsanulHaqueSiam?tab=repositories&sort=pushed"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/shipping.svg"><img src="assets/light/shipping.svg" width="49%" alt="Contributions in the last year, streak, last push and pull requests"></picture></a>
+<a href="https://github.com/EhsanulHaqueSiam?tab=repositories"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/languages.svg"><img src="assets/light/languages.svg" width="49%" alt="Languages across public repositories"></picture></a>
 </p>
 
 ## Now
 
 <p align="center">
-<a href="https://ledgercross.com"><img src="assets/role-ledgercross.svg" width="49%" alt="Software Engineer at Ledgercross"/></a>
-<a href="https://arche-lab.org"><img src="assets/role-arche.svg" width="49%" alt="Lead Researcher, NLP, at Arché Intelligence Lab"/></a>
+<a href="https://ledgercross.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/role-ledgercross.svg"><img src="assets/light/role-ledgercross.svg" width="49%" alt="Software Engineer at Ledgercross"></picture></a>
+<a href="https://arche-lab.org"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/role-arche.svg"><img src="assets/light/role-arche.svg" width="49%" alt="Lead Researcher, NLP, at Arché Intelligence Lab"></picture></a>
 </p>
 
 ## Selected work
 
 <p align="center">
-<a href="https://github.com/EhsanulHaqueSiam/Eventarc"><img src="assets/work-eventarc.svg" width="49%" alt="Eventarc"/></a>
-<a href="https://github.com/EhsanulHaqueSiam/docmind"><img src="assets/work-docmind.svg" width="49%" alt="DocMind"/></a>
-<a href="https://github.com/EhsanulHaqueSiam/flowcv-mcp"><img src="assets/work-flowcv-mcp.svg" width="49%" alt="FlowCV MCP"/></a>
-<a href="https://github.com/EhsanulHaqueSiam/polashi"><img src="assets/work-polashi.svg" width="49%" alt="Polashi"/></a>
-<a href="https://github.com/EhsanulHaqueSiam/ScholarHub"><img src="assets/work-scholarhub.svg" width="49%" alt="ScholarHub"/></a>
-<a href="https://github.com/EhsanulHaqueSiam/kaajkormo"><img src="assets/work-kaajkormo.svg" width="49%" alt="KaajKormo"/></a>
+<a href="https://github.com/EhsanulHaqueSiam/Eventarc"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/work-eventarc.svg"><img src="assets/light/work-eventarc.svg" width="49%" alt="Eventarc"></picture></a>
+<a href="https://github.com/EhsanulHaqueSiam/docmind"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/work-docmind.svg"><img src="assets/light/work-docmind.svg" width="49%" alt="DocMind"></picture></a>
+<a href="https://github.com/EhsanulHaqueSiam/flowcv-mcp"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/work-flowcv-mcp.svg"><img src="assets/light/work-flowcv-mcp.svg" width="49%" alt="FlowCV MCP"></picture></a>
+<a href="https://github.com/EhsanulHaqueSiam/polashi"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/work-polashi.svg"><img src="assets/light/work-polashi.svg" width="49%" alt="Polashi"></picture></a>
+<a href="https://github.com/EhsanulHaqueSiam/ScholarHub"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/work-scholarhub.svg"><img src="assets/light/work-scholarhub.svg" width="49%" alt="ScholarHub"></picture></a>
+<a href="https://github.com/EhsanulHaqueSiam/kaajkormo"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/work-kaajkormo.svg"><img src="assets/light/work-kaajkormo.svg" width="49%" alt="KaajKormo"></picture></a>
 </p>
 
 <details>
@@ -55,8 +55,8 @@
 
 ## Research
 
-<a href="https://scholar.google.com/citations?user=oX8D-pEAAAAJ&hl=en"><img src="assets/research.svg" width="100%" alt="Papers and talks: IEEE QPAIN 2026, IDAA 2025 (Taylor and Francis), South Asian Climate Conference 2024"/></a>
+<a href="https://scholar.google.com/citations?user=oX8D-pEAAAAJ&hl=en"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/research.svg"><img src="assets/light/research.svg" width="100%" alt="Papers and talks: IEEE QPAIN 2026, IDAA 2025 (Taylor and Francis), South Asian Climate Conference 2024"></picture></a>
 
 <br><br>
 
-<a href="mailto:ehsanul.siamdev@gmail.com"><img src="assets/footer.svg" width="100%" alt="Open to AI/ML, full-stack and research roles. Email ehsanul.siamdev@gmail.com"/></a>
+<a href="mailto:ehsanul.siamdev@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/footer.svg"><img src="assets/light/footer.svg" width="100%" alt="Open to AI/ML, full-stack and research roles. Email ehsanul.siamdev@gmail.com"></picture></a>
