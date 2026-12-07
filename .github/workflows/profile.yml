@@ -15,6 +15,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+      - run: npm ci
+      # fontTools builds the per-SVG woff2 font subsets
+      - run: pip install fonttools brotli
       - run: node scripts/render.mjs
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
