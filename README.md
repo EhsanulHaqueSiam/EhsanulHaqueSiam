@@ -1,4 +1,4 @@
-<a href="https://ehsanulhaquesiam.netlify.app"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/hero.svg"><img src="assets/light/hero.svg" width="100%" alt="Ehsanul Haque Siam. AI engineer and published researcher in Dhaka. A night city drawn from this year's contributions, one building per week."></picture></a>
+<a href="https://ehsanulhaquesiam.netlify.app"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/hero.svg"><img src="assets/light/hero.svg" width="100%" alt="Ehsanul Haque Siam. AI engineer and published researcher in Dhaka. A painting of a coder on a snowy rooftop above a city lit like a contribution graph."></picture></a>
 
 <p align="center">
 <a href="https://ehsanulhaquesiam.netlify.app"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-portfolio.svg"><img src="assets/light/link-portfolio.svg" height="47" alt="Portfolio"></picture></a>
