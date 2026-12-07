@@ -52,10 +52,8 @@ const THEMES = {
     green: "#4ade80", violet: "#a78bfa", violet2: "#7c3aed", blue: "#60a5fa", teal: "#2dd4bf", amber: "#fbbf24", rose: "#fb7185", red: "#f87171",
     snow: "#f3f7fc", snowBody: "#b4c4da", snowShade: "#5d7598", snowEdge: null, flake: "#ffffff",
     hero: {
-      sky: ["#03040a", "#070a18", "#140f33", "#2b1846"], glow: ["#ff7a59", "#8b5cf6"], stars: 170, moon: ["#fff7d6", "#fcd34d"], halo: "#fde68a",
-      far: "#0c0e1f", farWin: "#6b6fa8", bldg: "#0f1224", antenna: "#3a3f63", river: ["#0a0b1c", "#030409"],
-      tagBg: "rgba(15,15,20,0.88)", tagLine: "rgba(255,255,255,0.1)", tagFg: "#e4e4e7", pillBg: "rgba(255,255,255,0.06)", pillLine: "rgba(255,255,255,0.1)",
-      fg: "#f4f4f5", sub: "#d4d4d8", mut: "#8e8e96", note: "#5f6079",
+      art: "assets/art/hero-dark.webp", scrim: "#05060d", flake: "#ffffff",
+      pillBg: "rgba(255,255,255,0.06)", pillLine: "rgba(255,255,255,0.1)", fg: "#f4f4f5", sub: "#d4d4d8", mut: "#a1a1aa",
     },
   },
   light: {
@@ -66,10 +64,8 @@ const THEMES = {
     green: "#16a34a", violet: "#7c3aed", violet2: "#a78bfa", blue: "#2563eb", teal: "#0d9488", amber: "#d97706", rose: "#e11d48", red: "#dc2626",
     snow: "#ffffff", snowBody: "#bccde3", snowShade: "#8ea4c3", snowEdge: "rgba(30,58,95,0.3)", flake: "#a9bbd3",
     hero: {
-      sky: ["#c9d6ea", "#dbe3f0", "#ece6ee", "#f6d9c8"], glow: ["#ffb38a", "#c4b5fd"], stars: 0, moon: ["#ffffff", "#f2b65c"], halo: "#fff4d6",
-      far: "#aebbd0", farWin: "#7b8bb0", bldg: "#27314b", antenna: "#55607e", river: ["#8c9dba", "#c6d1e2"],
-      tagBg: "rgba(255,255,255,0.92)", tagLine: "rgba(15,23,42,0.12)", tagFg: "#1e293b", pillBg: "rgba(255,255,255,0.55)", pillLine: "rgba(15,23,42,0.12)",
-      fg: "#0b1020", sub: "#1e293b", mut: "#475569", note: "#52607a",
+      art: "assets/art/hero-light.webp", scrim: "#f6f8fc", flake: "#9fb2cf",
+      pillBg: "rgba(255,255,255,0.6)", pillLine: "rgba(15,23,42,0.12)", fg: "#0b1020", sub: "#1e293b", mut: "#475569",
     },
   },
 };
@@ -258,114 +254,20 @@ function pillButton(s, x, y, w, h, label, { fill = C.pill, color = C.fg } = {}) 
   s.text(x + w / 2, y + h / 2 + 5, label, { f: "i500", size: 14, fill: color, anchor: "middle" });
 }
 
-// ---------- 1a. hero: night city built from the contribution year ----------
-const weeks = cal.weeks.map((w) => ({ start: w.contributionDays[0].date, days: w.contributionDays, total: w.contributionDays.reduce((a, d) => a + d.contributionCount, 0) }));
-const fmtDay = (iso) => new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-function heroCity() {
-  const W = 840, H = 460, BASE = 356, X = C.hero;
-  const s = new Svg(W, H, `Ehsanul Haque Siam. A night city drawn from ${total} contributions: one building per week, each lit window a commit day.`);
+// ---------- 1. hero: a painted scene per theme, with the name over its open sky ----------
+function hero() {
+  const W = 840, H = 460, X = C.hero;
+  const s = new Svg(W, H, "Ehsanul Haque Siam, AI engineer and published researcher. A painting of a coder on a snowy rooftop above a city whose windows glow like a contribution graph.");
   s.box = { x: 0.5, y: 0.5, w: W - 1, h: H - 1, r: 24 };
-  s.flake = "#ffffff"; // white reads on both skies
-  s.css = `.w{animation:on .7s ease-out both}@keyframes on{from{opacity:0}to{opacity:1}}.blink{animation:bl 1.4s steps(1) 10}@keyframes bl{50%{opacity:.15}}@media (prefers-reduced-motion:reduce){.w,.blink{animation:none}}`;
-  const clip = s.id("c"), sky = s.id("s"), glow = s.id("g"), river = s.id("r"), halo = s.id("h");
+  s.flake = X.flake;
+  const clip = s.id("c"), scrim = s.id("k");
   s.def(`<clipPath id="${clip}"><rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="23.5"/></clipPath>`);
-  s.def(`<linearGradient id="${sky}" x1="0" y1="0" x2="0" y2="1">${X.sky.map((c, i) => `<stop offset="${[0, 0.5, 0.8, 1][i]}" stop-color="${c}"/>`).join("")}</linearGradient>`);
-  s.def(`<radialGradient id="${glow}" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${X.glow[0]}" stop-opacity="0.45"/><stop offset="0.45" stop-color="${X.glow[1]}" stop-opacity="0.22"/><stop offset="1" stop-color="${X.glow[1]}" stop-opacity="0"/></radialGradient>`);
-  s.def(`<linearGradient id="${river}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${X.river[0]}"/><stop offset="1" stop-color="${X.river[1]}"/></linearGradient>`);
-  s.def(`<radialGradient id="${halo}" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${X.halo}" stop-opacity="${C.light ? 0.7 : 0.22}"/><stop offset="1" stop-color="${X.halo}" stop-opacity="0"/></radialGradient>`);
-  s.add(`<g clip-path="url(#${clip})">`);
-  s.add(`<rect width="${W}" height="${BASE}" fill="url(#${sky})"/>`);
-  s.add(`<ellipse cx="470" cy="${BASE}" rx="560" ry="120" fill="url(#${glow})"/>`);
-  // stars (the rng is drawn the same number of times in both themes so buildings and windows match)
-  const r = rng(42);
-  for (let i = 0; i < 170; i++) { const x = r() * W, y = 8 + r() * (BASE - 150), rad = 0.4 + r() * 0.7, op = 0.15 + r() * 0.7; if (i >= X.stars || (x < 560 && y > 22 && y < 178)) continue; s.dot(x, y, rad, "#fff", op); }
-  s.flush();
-  // moon: a dot sphere, same family as the project art
-  const mx = 626, my = 74, R = 30;
-  s.add(`<circle cx="${mx}" cy="${my}" r="${R * 2.4}" fill="url(#${halo})"/>`);
-  for (let i = 0; i < 700; i++) {
-    const yy = 1 - (i / 699) * 2, rad = Math.sqrt(Math.max(0, 1 - yy * yy)), th = i * 2.39996323;
-    const X3 = Math.cos(th) * rad, Z = Math.sin(th) * rad;
-    if (Z < 0) continue;
-    const light = Math.max(0, -0.55 * X3 - 0.35 * yy + 0.75 * Z);
-    s.dot(mx + X3 * R, my + yy * R, 0.45 + light * 0.75, light > 0.55 ? X.moon[0] : X.moon[1], 0.25 + light * 0.75);
-  }
-  s.flush();
-  const roofs = [], farRoofs = [];
-  // A snow mound on a flat roof: a bezier hump that overhangs the edges a little
-  const roof = (out, bx, top, w, t) => out.push(`M${f1(bx - 0.8)} ${f1(top + 1.2)}C${f1(bx + w * 0.15)} ${f1(top - t)} ${f1(bx + w * 0.8)} ${f1(top - t * 0.9)} ${f1(bx + w + 0.8)} ${f1(top + 1.2)}Z`);
-  // far skyline for depth
-  let x = 0;
-  while (x < W) {
-    const bw = 10 + r() * 16, bh = 40 + r() * 120;
-    s.cell(x, BASE - bh, bw - 1, bh, X.far);
-    roof(farRoofs, x, BASE - bh, bw - 1, 2.2);
-    for (let wy = BASE - bh + 6; wy < BASE - 4; wy += 7) for (let wx = x + 3; wx < x + bw - 4; wx += 5) if (r() < 0.12) s.cell(wx, wy, 1.6, 1.6, X.farWin, 0.35);
-    x += bw;
-  }
-  s.flush();
-  if (SNOW) s.add(`<path d="${farRoofs.join("")}" fill="${C.snow}" opacity="${C.light ? 0.75 : 0.28}"/>`);
-  // front skyline: one building per week
-  const maxT = Math.max(...weeks.map((w) => w.total));
-  const bw = 13, gap = 2, x0 = (W - (weeks.length * (bw + gap) - gap)) / 2;
-  const busiest = weeks.indexOf(weeks.reduce((a, b) => (b.total > a.total ? b : a)));
-  const windows = [];
-  weeks.forEach((wk, i) => {
-    const h = 28 + 196 * Math.sqrt(wk.total / maxT), bx = x0 + i * (bw + gap), top = BASE - h;
-    s.cell(bx, top, bw, h, X.bldg);
-    s.cell(bx, top, bw, 1, "#ffffff", 0.1);
-    roof(roofs, bx, top, bw, 2.4 + ((i * 7) % 5) * 0.4);
-    if (i === busiest) { s.cell(bx + 6, top - 22, 1, 22, X.antenna); }
-    s.flush();
-    s.add(`<g class="w" style="animation-delay:${(i * 0.035).toFixed(2)}s">`);
-    const ratio = Math.min(1, 0.06 + (wk.total / maxT) * 1.25);
-    for (let wy = top + 6; wy < BASE - 5; wy += 5) for (const wx of [bx + 3, bx + 7.6]) {
-      if (r() >= ratio) continue;
-      const pick = r(), col = pick < 0.72 ? "#ffd27a" : pick < 0.88 ? "#67e8f9" : "#c4b5fd";
-      const op = 0.5 + r() * 0.5;
-      s.cell(wx, wy, 2.4, 2.4, col, op);
-      windows.push([wx, wy, col, op]);
-    }
-    s.flush();
-    s.add(`</g>`);
-    if (i === busiest) s.add(`<circle class="blink" cx="${bx + 6.5}" cy="${f1(top - 23)}" r="2" fill="#f87171"/>`);
-  });
-  if (SNOW) {
-    const rid = s.id("o");
-    s.def(`<path id="${rid}" d="${roofs.join("")}"/>`);
-    s.add(`<use xlink:href="#${rid}" fill="${C.snowShade}" opacity="0.6" transform="translate(0 1.2)"/><use xlink:href="#${rid}" fill="${C.snow}"/>`);
-    // snowbank along the waterline, drifting up against the building feet
-    const ph = rng(9), p0 = ph() * 6, p1 = ph() * 6;
-    const bank = [];
-    for (let bxp = 0; bxp <= W; bxp += 4) bank.push(`${bxp} ${f1(BASE + 1 - (3.2 + 1.4 * Math.sin(bxp / 23 + p0) + 0.8 * Math.sin(bxp / 7 + p1)))}`);
-    s.add(`<path d="M0 ${BASE + 2}L${bank.join("L")}L${W} ${BASE + 2}Z" fill="${C.snow}"/>`);
-  }
-  // river with a scanline reflection of the lit windows
-  s.add(`<rect y="${BASE + 2}" width="${W}" height="${H - BASE - 2}" fill="url(#${river})"/>`);
-  s.add(`<line x1="0" y1="${BASE + 2.5}" x2="${W}" y2="${BASE + 2.5}" stroke="#ffffff" stroke-opacity="0.12"/>`);
-  for (const [wx, wy, col, op] of windows) {
-    const ry = BASE + (BASE - wy) * 0.42;
-    if (ry > H - 34 || Math.round(ry) % 2 || ry < BASE + 4) continue;
-    const fade = op * 0.55 * (1 - (ry - BASE) / (H - BASE));
-    s.cell(wx - 1 + r() * 2, ry, 3 + r() * 5, 1, col, Math.max(0.1, fade));
-  }
-  s.flush();
-  frostFall(s, 120);
+  // soft shade behind the headline so the text holds on the painting
+  s.def(`<radialGradient id="${scrim}" cx="0.2" cy="0.18" r="0.62"><stop offset="0" stop-color="${X.scrim}" stop-opacity="0.62"/><stop offset="0.6" stop-color="${X.scrim}" stop-opacity="0.25"/><stop offset="1" stop-color="${X.scrim}" stop-opacity="0"/></radialGradient>`);
+  s.add(`<g clip-path="url(#${clip})"><image width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice" xlink:href="data:image/webp;base64,${readFileSync(X.art).toString("base64")}"/>`);
+  s.add(`<rect width="${W}" height="${H}" fill="url(#${scrim})"/>`);
+  frostFall(s, 110);
   s.add(`</g>`);
-  // busiest week tag
-  const bwk = weeks[busiest], bx = x0 + busiest * (bw + gap), btop = BASE - (28 + 196 * Math.sqrt(bwk.total / maxT));
-  const tagText = `Busiest week · ${fmtDay(bwk.start)} · ${bwk.total}`;
-  const tw = measure(tagText, "i500", 11) + 26;
-  // Sit right of the tower, or left of it when that would cover the moon or run off the card
-  const right = Math.min(W - tw - 16, bx + 14);
-  const hitsMoon = right < mx + R * 1.4 && right + tw > mx - R * 1.4 && btop - 46 < my + R * 1.4;
-  // On a collision the tag drops below the moon, left of the tower so it clears the antenna
-  const tx = hitsMoon ? Math.max(16, bx - tw - 8) : right;
-  const ty = hitsMoon ? Math.max(btop - 46, my + R * 1.5) : btop - 46;
-  s.add(rr(tx, f1(ty), tw, 22, 7, X.tagBg, X.tagLine)); ledge(s, tx, ty, tw, 7);
-  s.add(`<circle cx="${tx + 11}" cy="${f1(ty + 11)}" r="3" fill="#f87171"/>`);
-  s.text(tx + 19, f1(ty + 15), tagText, { f: "i500", size: 11, fill: X.tagFg });
-  // copy
   const pill = "Dhaka, UTC+6 · open to AI/ML roles", pw = 34 + measure(pill, "i500", 13) + 14;
   s.add(rr(32.5, 32.5, pw, 30, 15, X.pillBg, X.pillLine)); ledge(s, 32.5, 32.5, pw, 15);
   dotIcon(s, "check", 44, 41, 1.45, C.green);
@@ -373,7 +275,6 @@ function heroCity() {
   s.text(32, 112, "Ehsanul Haque Siam", { f: "i600", size: 46, ls: -1.8, fill: X.fg });
   s.text(32, 142, "AI engineer and published researcher.", { f: "i500", size: 16, fill: X.sub });
   s.text(32, 164, "I turn papers into products people use.", { f: "i400", size: 16, fill: X.mut });
-  s.text(32, H - 22, `One building per week, one lit window per commit day · ${total} contributions this year`, { f: "m500", size: 10.5, fill: X.note });
   s.add(rr(0.5, 0.5, W - 1, H - 1, 24, "none", C.line));
   return frost(s, { depth: 11, piles: false });
 }
@@ -603,7 +504,7 @@ const work = [
   { slug: "kaajkormo", name: "KaajKormo", desc: "Swipe-to-apply jobs with AI CV parsing.", stack: ["React 19", "Rust/Axum", "PostgreSQL"], kind: "stack" },
 ];
 const build = () => ({
-  hero: heroCity(),
+  hero: hero(),
   ...Object.fromEntries(["Portfolio", "Resume", "LinkedIn", "Scholar", "X", "Email"].map((l) => [`link-${l.toLowerCase()}`, linkPill(l)])),
   shipping: shipping(), languages: languages(),
   "role-ledgercross": role({ title: "Software Engineer", org: "Ledgercross", since: "Jun 2026", site: "ledgercross.com", glyph: "LX", color: "hsl(213 94% 68%)", seed: 7 }),
