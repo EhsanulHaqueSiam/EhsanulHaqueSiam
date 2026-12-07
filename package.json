@@ -1,0 +1,11 @@
+{
+  "name": "profile-render",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "render": "node scripts/render.mjs"
+  },
+  "dependencies": {
+    "opentype.js": "1.3.4"
+  }
+}
