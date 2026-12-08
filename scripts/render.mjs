@@ -18,9 +18,21 @@ const QUERY = `query($login:String!){user(login:$login){
   contributionsCollection{totalPullRequestContributions contributionCalendar{totalContributions weeks{contributionDays{contributionCount date}}}}
   pushed:repositories(first:30,orderBy:{field:PUSHED_AT,direction:DESC},privacy:PUBLIC,ownerAffiliations:OWNER){nodes{name pushedAt}}
   owned:repositories(first:100,ownerAffiliations:OWNER,privacy:PUBLIC,isFork:false){totalCount nodes{languages(first:10){edges{size node{name}}}}}}}`;
-const res = await fetch("https://api.github.com/graphql", { method: "POST", headers: { authorization: `bearer ${TOKEN}`, "content-type": "application/json" }, body: JSON.stringify({ query: QUERY, variables: { login: LOGIN } }) });
-const json = await res.json();
-if (!res.ok || json.errors || !json.data?.user) throw new Error(`GitHub API: ${res.status} ${JSON.stringify(json.errors ?? json.message)}`);
+/** Runs the profile query, retrying GitHub's transient 5xx and HTML error pages (they used to fail the whole daily run). */
+async function query(tries = 4) {
+  for (let i = 1; ; i++) {
+    const res = await fetch("https://api.github.com/graphql", { method: "POST", headers: { authorization: `bearer ${TOKEN}`, "content-type": "application/json" }, body: JSON.stringify({ query: QUERY, variables: { login: LOGIN } }) });
+    const body = await res.text();
+    let json;
+    try { json = JSON.parse(body); } catch { json = null; }
+    if (res.ok && json?.data?.user && !json.errors) return json;
+    const err = `GitHub API: ${res.status} ${json ? JSON.stringify(json.errors ?? json.message) : body.slice(0, 120)}`;
+    if (i >= tries) throw new Error(err);
+    console.warn(`${err}; retry ${i}/${tries - 1}`);
+    await new Promise((r) => setTimeout(r, 10_000 * 3 ** (i - 1)));
+  }
+}
+const json = await query();
 const { contributionsCollection: cc, pushed, owned } = json.data.user;
 const cal = cc.contributionCalendar;
 const days = cal.weeks.flatMap((w) => w.contributionDays);
