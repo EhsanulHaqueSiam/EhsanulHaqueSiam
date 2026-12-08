@@ -1,8 +1,8 @@
-<a href="https://ehsanulhaquesiam.netlify.app"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/hero.svg"><img src="assets/light/hero.svg" width="100%" alt="Ehsanul Haque Siam. AI engineer and published researcher in Dhaka. A painting of a coder on a snowy rooftop above a city lit like a contribution graph."></picture></a>
+<a href="https://ehsiam.me"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/hero.svg"><img src="assets/light/hero.svg" width="100%" alt="Ehsanul Haque Siam. AI engineer and published researcher in Dhaka. A painting of a coder on a snowy rooftop above a city lit like a contribution graph."></picture></a>
 
 <p align="center">
-<a href="https://ehsanulhaquesiam.netlify.app"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-portfolio.svg"><img src="assets/light/link-portfolio.svg" height="47" alt="Portfolio"></picture></a>
-<a href="https://ehsanulhaquesiam.netlify.app/resume.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-resume.svg"><img src="assets/light/link-resume.svg" height="47" alt="Resume"></picture></a>
+<a href="https://ehsiam.me"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-portfolio.svg"><img src="assets/light/link-portfolio.svg" height="47" alt="Portfolio"></picture></a>
+<a href="https://ehsiam.me/resume.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-resume.svg"><img src="assets/light/link-resume.svg" height="47" alt="Resume"></picture></a>
 <a href="https://www.linkedin.com/in/ehsanulhaquesiam/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-linkedin.svg"><img src="assets/light/link-linkedin.svg" height="47" alt="LinkedIn"></picture></a>
 <a href="https://scholar.google.com/citations?user=oX8D-pEAAAAJ&hl=en"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-scholar.svg"><img src="assets/light/link-scholar.svg" height="47" alt="Google Scholar"></picture></a>
 <a href="https://x.com/siamships"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-x.svg"><img src="assets/light/link-x.svg" height="47" alt="X"></picture></a>
