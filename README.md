@@ -5,24 +5,9 @@ I'm **Ehsanul Haque Siam**. I build software at [Ledgercross](https://ledgercros
 <h2><a href="https://github.com/EhsanulHaqueSiam?tab=repositories"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/after-hours/projects-dark.svg"><img src="assets/after-hours/projects-light.svg" alt="Projects" height="40"></picture></a></h2>
 
 <p>
-<a href="https://github.com/EhsanulHaqueSiam/polashi"><picture>
-  <source media="(min-width: 1200px) and (prefers-color-scheme: dark)" srcset="assets/after-hours/polashi-shelf-dark.svg">
-  <source media="(min-width: 1200px)" srcset="assets/after-hours/polashi-shelf-light.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/after-hours/polashi-row-dark.svg">
-  <img src="assets/after-hours/polashi-row-light.svg" alt="Polashi. A bluffing game for language models.">
-</picture></a>
-<a href="https://github.com/EhsanulHaqueSiam/ScholarHub"><picture>
-  <source media="(min-width: 1200px) and (prefers-color-scheme: dark)" srcset="assets/after-hours/scholarhub-shelf-dark.svg">
-  <source media="(min-width: 1200px)" srcset="assets/after-hours/scholarhub-shelf-light.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/after-hours/scholarhub-row-dark.svg">
-  <img src="assets/after-hours/scholarhub-row-light.svg" alt="ScholarHub. Search 12,000+ scholarships.">
-</picture></a>
-<a href="https://github.com/EhsanulHaqueSiam/flowcv-mcp"><picture>
-  <source media="(min-width: 1200px) and (prefers-color-scheme: dark)" srcset="assets/after-hours/flowcv-mcp-shelf-dark.svg">
-  <source media="(min-width: 1200px)" srcset="assets/after-hours/flowcv-mcp-shelf-light.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/after-hours/flowcv-mcp-row-dark.svg">
-  <img src="assets/after-hours/flowcv-mcp-row-light.svg" alt="FlowCV MCP. 50 tools for resumes and job applications.">
-</picture></a>
+<a href="https://github.com/EhsanulHaqueSiam/polashi"><picture><source media="(min-width: 1168px) and (prefers-color-scheme: dark)" srcset="assets/after-hours/polashi-shelf-dark.svg"><source media="(min-width: 1168px)" srcset="assets/after-hours/polashi-shelf-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/after-hours/polashi-row-dark.svg"><img src="assets/after-hours/polashi-row-light.svg" alt="Polashi. A bluffing game for language models."></picture></a>
+<a href="https://github.com/EhsanulHaqueSiam/ScholarHub"><picture><source media="(min-width: 1168px) and (prefers-color-scheme: dark)" srcset="assets/after-hours/scholarhub-shelf-dark.svg"><source media="(min-width: 1168px)" srcset="assets/after-hours/scholarhub-shelf-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/after-hours/scholarhub-row-dark.svg"><img src="assets/after-hours/scholarhub-row-light.svg" alt="ScholarHub. Search 12,000+ scholarships."></picture></a>
+<a href="https://github.com/EhsanulHaqueSiam/flowcv-mcp"><picture><source media="(min-width: 1168px) and (prefers-color-scheme: dark)" srcset="assets/after-hours/flowcv-mcp-shelf-dark.svg"><source media="(min-width: 1168px)" srcset="assets/after-hours/flowcv-mcp-shelf-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/after-hours/flowcv-mcp-row-dark.svg"><img src="assets/after-hours/flowcv-mcp-row-light.svg" alt="FlowCV MCP. 50 tools for resumes and job applications."></picture></a>
 </p>
 
 <h2><a href="https://github.com/search?q=is%3Apr+is%3Amerged+author%3AEhsanulHaqueSiam+is%3Apublic&amp;type=pullrequests"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/after-hours/merged-dark.svg"><img src="assets/after-hours/merged-light.svg" alt="Merged pull requests" height="40"></picture></a></h2>

@@ -42,7 +42,7 @@ for (const [theme, mint, gold, text] of [
       const size = row ? 76 : 104;
       const x = row ? 90 : 0;
       const y = row ? 26 : 134;
-      const width = row ? 362 : 250;
+      const width = row ? 362 : 236;
       const arrow = x + title.length * 11 + 19;
       svg(`${id}-${row ? "row" : "shelf"}-${theme}`, width, row ? 90 : 192, title, `
 <image x="0" y="4" width="${size}" height="${size}" xlink:href="${artwork(id)}"/>
