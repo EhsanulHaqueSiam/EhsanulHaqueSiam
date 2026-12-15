@@ -5,6 +5,7 @@ const query = `query {
   t3:repository(owner:"pingdotgg",name:"t3code"){stargazerCount}
   auth:repository(owner:"better-auth",name:"better-auth"){stargazerCount}
   ardia:repository(owner:"ardia-browser",name:"ardia"){stargazerCount}
+  nuvio:repository(owner:"NuvioMedia",name:"NuvioDesktop"){stargazerCount}
   merged:search(type:ISSUE,query:"repo:pingdotgg/t3code is:pr is:merged author:EhsanulHaqueSiam"){issueCount}
 }`;
 const response = execFileSync("gh", ["api", "graphql", "-f", "query=" + query], {
@@ -21,6 +22,7 @@ for (const [key, count] of Object.entries({
   t3: counts.t3.stargazerCount,
   auth: counts.auth.stargazerCount,
   ardia: counts.ardia.stargazerCount,
+  nuvio: counts.nuvio.stargazerCount,
   merged: counts.merged.issueCount,
 })) {
   const marker = new RegExp(`<!--${key}-->[0-9.]+[kmb]?<!--/${key}-->`);
@@ -29,4 +31,4 @@ for (const [key, count] of Object.entries({
   readme = readme.replace(marker, `<!--${key}-->${value}<!--/${key}-->`);
 }
 writeFileSync("README.md", readme);
-console.log("Refreshed 3 upstream star counts and the T3 Code merge count.");
+console.log("Refreshed 4 upstream star counts and the T3 Code merge count.");
