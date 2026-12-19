@@ -12,11 +12,11 @@ I'm **Ehsanul Haque Siam**. I build software at [Ledgercross](https://ledgercros
 
 <h2><a href="https://github.com/search?q=is%3Apr+is%3Amerged+author%3AEhsanulHaqueSiam+is%3Apublic&amp;type=pullrequests"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/after-hours/merged-dark.svg"><img src="assets/after-hours/merged-light.svg" alt="Merged pull requests" height="40"></picture></a></h2>
 
-<img src="assets/after-hours/merge.svg" width="16" height="16" alt="">&nbsp; [**T3 Code · #31030**](https://github.com/pingdotgg/t3code/pull/31030) · ★ <!--t3-->104.9k<!--/t3--><br>Fixed Android dictation for users with regional preferences set.<br>[All <!--merged-->5<!--/merged--> merged PRs](https://github.com/pingdotgg/t3code/pulls?q=is%3Apr+author%3AEhsanulHaqueSiam+is%3Amerged)
+<img src="assets/after-hours/merge.svg" width="16" height="16" alt="">&nbsp; [**T3 Code · #31030**](https://github.com/pingdotgg/t3code/pull/31030) · ★ <!--t3-->105.7k<!--/t3--><br>Fixed Android dictation for users with regional preferences set.<br>[All <!--merged-->5<!--/merged--> merged PRs](https://github.com/pingdotgg/t3code/pulls?q=is%3Apr+author%3AEhsanulHaqueSiam+is%3Amerged)
 
-<img src="assets/after-hours/merge.svg" width="16" height="16" alt="">&nbsp; [**Better Auth · #12733**](https://github.com/better-auth/better-auth/pull/12733) · ★ <!--auth-->31.1k<!--/auth--><br>Co-authored OAuth support for apps that create a provider per request.
+<img src="assets/after-hours/merge.svg" width="16" height="16" alt="">&nbsp; [**Better Auth · #12733**](https://github.com/better-auth/better-auth/pull/12733) · ★ <!--auth-->31.2k<!--/auth--><br>Co-authored OAuth support for apps that create a provider per request.
 
-<img src="assets/after-hours/merge.svg" width="16" height="16" alt="">&nbsp; [**Ardia · #3375**](https://github.com/ardia-browser/ardia/pull/3375) · ★ <!--ardia-->4.8k<!--/ardia--><br>Fixed the Linux launcher so CLI commands run without opening the browser.
+<img src="assets/after-hours/merge.svg" width="16" height="16" alt="">&nbsp; [**Ardia · #3375**](https://github.com/ardia-browser/ardia/pull/3375) · ★ <!--ardia-->4.9k<!--/ardia--><br>Fixed the Linux launcher so CLI commands run without opening the browser.
 
 <img src="assets/after-hours/merge.svg" width="16" height="16" alt="">&nbsp; [**Nuvio Desktop · #704**](https://github.com/NuvioMedia/NuvioDesktop/pull/704) · ★ <!--nuvio-->2.4k<!--/nuvio--><br>Stopped the Linux player controls flickering in odd-sized windows on HiDPI screens.
 
