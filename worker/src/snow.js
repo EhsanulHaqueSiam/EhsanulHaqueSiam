@@ -1,67 +1,25 @@
-// Winter dressing and the snow ridge on the monitor. Everything sits on a 4px grid to match the pixel art.
+// Winter dressing. Everything sits on a 4px grid to match the pixel art.
 const CELL = 4;
-const MINUTE = 60_000;
-const REFILL_STARTS = 10 * MINUTE;
-const REFILL_ENDS = 120 * MINUTE;
-const BIGGEST_BALL = 4;
-const SNOWMAN_PARTS = 3;
-
-export const PATCHES = 6;
-const YARD = PATCHES - 1;
 
 export const SNOW = { dark: { top: "#eef4fc", shade: "#b7cbe6" }, light: { top: "#cfdff3", shade: "#8fa9cf" } };
 
 export const isWinter = (dhakaDate) => [11, 0, 1].includes(dhakaDate.getUTCMonth());
 
-export const FRESH_SNOW = {
-  clearedAt: Array(PATCHES).fill(0),
-  balls: Array(PATCHES).fill(0),
-  parts: 0,
-  snowmen: 0,
-  last: undefined,
-};
-
-// 0 just after a patch is cleared, 1 once new snow has covered it.
-const refill = (clearedAt, now) => Math.min(1, Math.max(0, (now - clearedAt - REFILL_STARTS) / (REFILL_ENDS - REFILL_STARTS)));
-
-// Clicking snow scoops it into a ball. Clicking a ball rolls it one patch right. Balls that reach the last patch stack up.
-export function poke(snow, patch, now) {
-  const clearedAt = snow.clearedAt.with(patch, now);
-  if (patch === YARD) {
-    if (snow.parts === SNOWMAN_PARTS) return { ...snow, clearedAt, parts: 0, last: { kind: "topple", patch, at: now } };
-    return { ...snow, clearedAt, ...stack(snow), last: { kind: "stack", patch, at: now } };
-  }
-  if (!snow.balls[patch]) {
-    return { ...snow, clearedAt, balls: snow.balls.with(patch, 1), last: { kind: "scoop", patch, at: now } };
-  }
-  const next = patch + 1;
-  const rolled = { ...snow, balls: snow.balls.with(patch, 0), last: { kind: "roll", patch, at: now } };
-  if (next === YARD) return { ...rolled, ...stack(snow) };
-  const gained = refill(snow.clearedAt[next], now) > 0.3 || snow.balls[next] ? 1 : 0;
-  const size = Math.min(BIGGEST_BALL, Math.max(snow.balls[patch], snow.balls[next]) + gained);
-  return { ...rolled, balls: rolled.balls.with(next, size), clearedAt: snow.clearedAt.with(next, now) };
-}
-
-function stack({ parts, snowmen }) {
-  const next = parts === SNOWMAN_PARTS ? 1 : parts + 1;
-  return { parts: next, snowmen: next === SNOWMAN_PARTS ? snowmen + 1 : snowmen };
-}
-
-// The same column always gets the same snow, so pictures drawn apart still line up.
+// The same column always gets the same snow, so a picture stays the same between two loads.
 const noise = (i) => {
   const value = Math.sin(i * 12.9898) * 43758.5453;
   return value - Math.floor(value);
 };
 const lump = (i) => 0.5 + 0.25 * Math.sin(i / 3.1) + 0.25 * Math.sin(i / 7.3 + 2);
-const columns = (cells, draw) => Array.from({ length: cells }, (_, i) => draw(i)).join("");
+const columns = (from, to, draw) => Array.from({ length: to - from }, (_, i) => draw(from + i)).join("");
 
 // Snow resting on an edge at `y`, hanging a little over it.
 export function cap({ x, y, width, depth = 2, seed = 0, colors = SNOW.dark }) {
   const cells = Math.round(width / CELL);
   const height = (i) => Math.max(1, Math.round(depth * lump(i + seed)) - (i === 0 || i === cells - 1 ? 1 : 0));
   const drip = (i) => (noise(i + seed) > 0.72 ? 2 : 1);
-  const top = columns(cells, (i) => `M${x + i * CELL} ${y - height(i) * CELL}h${CELL}v${(height(i) + drip(i)) * CELL}h-${CELL}z`);
-  const shade = columns(cells, (i) => `M${x + i * CELL} ${y + (drip(i) - 1) * CELL}h${CELL}v${CELL}h-${CELL}z`);
+  const top = columns(0, cells, (i) => `M${x + i * CELL} ${y - height(i) * CELL}h${CELL}v${(height(i) + drip(i)) * CELL}h-${CELL}z`);
+  const shade = columns(0, cells, (i) => `M${x + i * CELL} ${y + (drip(i) - 1) * CELL}h${CELL}v${CELL}h-${CELL}z`);
   return `<g shape-rendering="crispEdges"><path d="${top}" fill="${colors.top}"/><path d="${shade}" fill="${colors.shade}"/></g>`;
 }
 
@@ -79,14 +37,14 @@ export function flakes({ width, height, count, color = "#fff", seed = 1 }) {
   }).join("");
 }
 
-function ball({ x, y, radius, colors }) {
+function ball({ y, radius, colors }) {
   const cells = Math.ceil(radius / CELL);
   let top = "";
   let shade = "";
   for (let row = -cells; row < cells; row++) {
     for (let col = -cells; col < cells; col++) {
       if (Math.hypot(row + 0.5, col + 0.5) * CELL > radius) continue;
-      const cell = `M${x + col * CELL} ${y + row * CELL}h${CELL}v${CELL}h-${CELL}z`;
+      const cell = `M${col * CELL} ${y + row * CELL}h${CELL}v${CELL}h-${CELL}z`;
       if (row + col * 0.6 > cells * 0.55) shade += cell;
       else top += cell;
     }
@@ -94,76 +52,77 @@ function ball({ x, y, radius, colors }) {
   return `<path d="${top}" fill="${colors.top}"/><path d="${shade}" fill="${colors.shade}"/>`;
 }
 
-// The ridge is drawn once and cut into patches, so a ball can roll across the cuts.
-export function ridgeSize(phone) {
-  const patch = phone ? 52 : 141;
-  return { patch, width: patch * PATCHES, height: phone ? 104 : 124, cells: Math.floor((patch * PATCHES) / CELL) };
-}
+const box = (x, y, width, height, fill) => `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${fill}"/>`;
+const snowman = (colors) => [
+  ball({ y: -16, radius: 24, colors }),
+  ball({ y: -48, radius: 18, colors }) + box(-2, -54, 4, 4, "#2a1a2e") + box(-2, -42, 4, 4, "#2a1a2e"),
+  ball({ y: -72, radius: 14, colors })
+    + box(-8, -76, 4, 4, "#2a1a2e") + box(4, -76, 4, 4, "#2a1a2e") + box(0, -72, 14, 4, "#ff8a3d")
+    + box(-12, -64, 24, 4, "#e2573f") + box(8, -60, 4, 12, "#e2573f")
+    + box(-16, -88, 32, 4, "#5a2f75") + box(-10, -102, 20, 14, "#5a2f75") + box(-10, -92, 20, 4, "#e2573f"),
+];
 
-const patchOf = (i, size) => Math.min(YARD, Math.floor((i * CELL) / size.patch));
+// One play has four turns. Three balls roll in and stack up, and the fourth knocks the snowman down.
+// In each turn the ball rolls first, then new snow covers its path.
+const TURN = 8;
+const ROLL = 5;
+const ROLLED = [24, 18, 14, 28];
+const PLAY = TURN * ROLLED.length;
+const PLAYS = 6;
+const SMASH = PLAY - TURN + ROLL;
+const CHUNK = 3;
+const percent = (seconds) => `${((seconds / PLAY) * 100).toFixed(2)}%`;
 
-function depth(i, size, snow, now) {
-  const full = Math.max(2, Math.round(4 + 4 * lump(i / 2)) - (i < 2 || i > size.cells - 3 ? 1 : 0));
-  return Math.max(1, Math.round(full * refill(snow.clearedAt[patchOf(i, size)], now)));
-}
+export const ridgeHeight = (phone) => (phone ? 92 : 120);
 
-// The part of the ridge that hangs over the monitor's top edge.
-export function ridgeLip({ snow, now, phone }) {
-  const size = ridgeSize(phone);
-  const drawn = columns(size.cells, (i) => {
-    const deep = depth(i, size, snow, now) > 1;
-    return deep && i > 0 && i < size.cells - 1 ? `M${i * CELL} 0h${CELL}v${noise(i) > 0.7 ? 12 : 8}h-${CELL}z` : "";
-  });
-  return `<path d="${drawn}" fill="${SNOW.dark.shade}" shape-rendering="crispEdges"/>`;
-}
-
-const RIDGE_CSS = `.melt{opacity:0;animation:melt 1ms linear backwards}@keyframes melt{from{opacity:1}to{opacity:0}}
-.pop{animation:pop .5s steps(6) .5s backwards}@keyframes pop{from{transform:translateY(16px)}}
-.roll{animation:roll 1.3s steps(18) backwards}@keyframes roll{from{transform:translateX(var(--from))}}
-.drop{animation:drop .5s steps(8) backwards}@keyframes drop{from{transform:translateY(-70px)}}`;
-
-export function ridge({ snow, now, phone, theme }) {
+// `behind` goes under the monitor, so snow that sinks disappears behind it. `lip` hangs over the monitor's top edge.
+export function ridge({ width, phone, theme }) {
   const colors = SNOW[theme];
-  const size = ridgeSize(phone);
-  const { height } = size;
-  const fresh = snow.last && now - snow.last.at < MINUTE ? snow.last : undefined;
-  const column = (i, rows) => `M${i * CELL} ${height - rows * CELL}h${CELL}v${rows * CELL}h-${CELL}z`;
-  const lying = columns(size.cells, (i) => column(i, depth(i, size, snow, now)));
+  const y = ridgeHeight(phone);
+  const scale = phone ? 0.8 : 1;
+  const start = phone ? 20 : 36;
+  const yard = width - (phone ? 34 : 60);
+  const cells = Math.floor(width / CELL);
+  const depth = (i) => Math.max(2, Math.round(3 + 3 * lump(i / 2)) - (i < 2 || i > cells - 3 ? 1 : 0));
 
-  const cleared = fresh?.kind === "roll" ? fresh.patch + 1 : fresh?.patch;
-  const melting = fresh
-    ? columns(size.cells, (i) => {
-      if (patchOf(i, size) !== cleared) return "";
-      const delay = Math.round(((i * CELL - cleared * size.patch) / size.patch) * 900);
-      return `<path class="melt" style="animation-delay:${delay}ms" d="${column(i, Math.max(2, Math.round(4 + 3 * lump(i / 2))))}" fill="${colors.top}"/>`;
-    })
-    : "";
+  let snow = "";
+  let lip = "";
+  for (let from = 0; from < cells; from += CHUNK) {
+    const to = Math.min(cells, from + CHUNK);
+    const passed = ((from * CELL - start) / (yard - start)) * ROLL;
+    const moving = (name) => (passed >= 0 && passed <= ROLL ? ` class="${name}" style="animation-delay:${passed.toFixed(2)}s"` : "");
+    snow += `<path${moving("swept")} d="${columns(from, to, (i) => `M${i * CELL} ${y - depth(i) * CELL}h${CELL + 1}v${depth(i) * CELL + 4}h-${CELL + 1}z`)}"/>`;
+    lip += `<path${moving("dry")} d="${columns(from, to, (i) => (i > 0 && i < cells - 1 ? `M${i * CELL} ${y}h${CELL}v${noise(i) > 0.7 ? 12 : 8}h-${CELL}z` : ""))}"/>`;
+  }
 
-  const middle = (patch) => Math.round(((patch + 0.5) * size.patch) / CELL) * CELL;
-  const balls = snow.balls.map((ballSize, patch) => {
-    if (!ballSize) return "";
-    const radius = phone ? 8 + ballSize * 4 : 12 + ballSize * 8;
-    const motion = fresh?.kind === "scoop" && fresh.patch === patch ? ' class="pop"'
-      : fresh?.kind === "roll" && fresh.patch + 1 === patch ? ` class="roll" style="--from:-${size.patch}px"` : "";
-    return `<g${motion}>${ball({ x: middle(patch), y: height - CELL - Math.floor(radius / CELL) * CELL, radius, colors })}</g>`;
+  const balls = ROLLED.map((radius, turn) => {
+    const delay = ` style="animation-delay:${turn * TURN}s"`;
+    return `<g class="ball"${delay}><g class="grow"${delay}>${ball({ y: -Math.floor(radius / CELL) * CELL, radius, colors })}</g></g>`;
+  }).join("");
+  const parts = snowman(colors);
+  const pieces = Array.from({ length: 26 }, (_, i) => {
+    const reach = 16 + noise(i) * 46;
+    const size = 4 + (i % 2) * 4;
+    return box(Math.round(Math.cos(i * 2.4) * reach), Math.round(-44 + Math.sin(i * 2.4) * reach), size, size, i % 9 === 4 ? "#e2573f" : colors.top);
+  }).join("");
+  const landing = parts.map((_, turn) => {
+    const lands = turn * TURN + ROLL;
+    const above = `translateY(${turn ? -36 : 0}px)`;
+    return `.part${turn}{animation:part${turn} ${PLAY}s linear ${PLAYS}}@keyframes part${turn}{0%,${percent(lands)}{opacity:0;transform:${above}}${percent(lands + 0.02)}{opacity:1;transform:${above}}${percent(lands + 0.35)},${percent(SMASH)}{opacity:1;transform:none}${percent(SMASH + 0.02)},100%{opacity:0}}`;
   }).join("");
 
-  const landed = fresh?.kind === "stack" || (fresh?.kind === "roll" && fresh.patch + 1 === YARD);
   return {
-    css: RIDGE_CSS,
-    body: `<g shape-rendering="crispEdges"><path d="${lying}" fill="${colors.top}"/>${melting}${balls}${snowman({ x: middle(YARD), y: height - 8, parts: snow.parts, colors, landed, scale: phone ? 0.75 : 1 })}</g>`,
+    behind: `<g shape-rendering="crispEdges"><g fill="${colors.top}">${snow}<rect y="${y - CELL}" width="${width}" height="${CELL}"/></g>
+<g transform="translate(${yard} ${y - 6}) scale(${scale})">${parts.map((part, turn) => `<g class="part${turn}">${part}</g>`).join("")}<g class="burst">${pieces}</g></g>
+<g transform="translate(${start} ${y - 4})">${balls}</g></g>`,
+    lip: `<g shape-rendering="crispEdges" fill="${SNOW.dark.shade}">${lip}</g>`,
+    css: `.swept{animation:swept ${TURN}s linear ${PLAYS * ROLLED.length}}.dry{animation:dry ${TURN}s steps(1) ${PLAYS * ROLLED.length}}
+@keyframes swept{0%{transform:none}.5%{transform:translateY(40px)}45%{transform:translateY(40px);animation-timing-function:steps(8)}85%,100%{transform:none}}
+@keyframes dry{0%{opacity:0}60%,100%{opacity:1}}
+.ball{opacity:0;animation:ball ${PLAY}s linear ${PLAYS}}.grow{animation:grow ${PLAY}s linear ${PLAYS}}
+@keyframes ball{0%{opacity:1;transform:none}${percent(ROLL)}{opacity:1;transform:translateX(${yard - start}px)}${percent(ROLL + 0.01)},100%{opacity:0;transform:translateX(${yard - start}px)}}
+@keyframes grow{0%{transform:scale(${0.35 * scale})}${percent(ROLL)},100%{transform:scale(${scale})}}
+${landing}
+.burst{opacity:0;transform-origin:0 -44px;animation:burst ${PLAY}s linear ${PLAYS}}@keyframes burst{0%,${percent(SMASH)}{opacity:0;transform:scale(.3)}${percent(SMASH + 0.02)}{opacity:1;transform:scale(.3)}${percent(SMASH + 0.7)}{opacity:1;transform:scale(1.25)}${percent(SMASH + 1.4)},100%{opacity:0;transform:translateY(26px) scale(1.5)}}`,
   };
-}
-
-function snowman({ x, y, parts, colors, landed, scale }) {
-  const at = (dx, dy, w, h, fill) => `<rect x="${dx}" y="${dy}" width="${w}" height="${h}" fill="${fill}"/>`;
-  const drawings = [
-    ball({ x: 0, y: -16, radius: 24, colors }),
-    ball({ x: 0, y: -48, radius: 18, colors }) + at(-2, -54, 4, 4, "#2a1a2e") + at(-2, -42, 4, 4, "#2a1a2e"),
-    ball({ x: 0, y: -72, radius: 14, colors })
-      + at(-8, -76, 4, 4, "#2a1a2e") + at(4, -76, 4, 4, "#2a1a2e") + at(0, -72, 14, 4, "#ff8a3d")
-      + at(-12, -64, 24, 4, "#e2573f") + at(8, -60, 4, 12, "#e2573f")
-      + at(-16, -88, 32, 4, "#5a2f75") + at(-10, -102, 20, 14, "#5a2f75") + at(-10, -92, 20, 4, "#e2573f"),
-  ].slice(0, parts);
-  return `<g transform="translate(${x} ${y}) scale(${scale})">${drawings.map((drawing, i) => `<g${landed && i === parts - 1 ? ' class="drop"' : ""}>${drawing}</g>`).join("")}</g>`;
 }
