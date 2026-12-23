@@ -2,8 +2,8 @@
   "name": "github-profile",
   "main": "src/index.js",
   "compatibility_date": "2026-12-20",
-  // Siam's personal account. The Mac mini's Wrangler login is the office one, so deploy from omarchy.
-  "account_id": "a53d7cecf0a7fe15ad8b1bc4750d0f3d",
+  // Ehsanul.siamdev@gmail.com's account. The Mac mini's Wrangler login is the office one, so deploy from omarchy.
+  "account_id": "43b347fb07e1bd9afbb4d1bad49dae0a",
   "workers_dev": true,
   "preview_urls": false,
   "rules": [{ "type": "Data", "globs": ["**/*.woff2", "**/*.webp"], "fallthrough": false }],
