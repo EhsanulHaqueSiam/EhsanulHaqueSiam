@@ -4,19 +4,23 @@ import pixelFont from "../../assets/fonts/jersey-10-latin-400-normal.woff2";
 import monoFont from "../../assets/fonts/jetbrains-mono-latin-500-normal.woff2";
 import roomArt from "../../assets/art/after-hours.webp";
 import { PROFILE, PROJECTS, UPSTREAMS } from "./content.js";
-import { BUTTON_NAMES, button, disk, merged, room, screen, shelf } from "./draw.js";
+import { BUTTON_NAMES, button, disk, merged, room, screen, shelf, snowPatch, snowRoomLink } from "./draw.js";
 import { fetchProfile } from "./github.js";
+import playPage from "./play.html";
+import { FRESH_SNOW, PATCHES, poke } from "./snow.js";
 
 const base64 = (buffer) => new Uint8Array(buffer).toBase64();
 const assets = { word: base64(wordFont), pixel: base64(pixelFont), mono: base64(monoFont), room: base64(roomArt) };
+const play = playPage.replace("%WORD%", assets.word).replace("%PIXEL%", assets.pixel);
 
-const NEW_ROOM = { lampOn: true, pets: 0, pettedAt: 0, wateredAt: 0, disk: PROJECTS[0].slug };
+const NEW_ROOM = { lampOn: true, pets: 0, pettedAt: 0, wateredAt: 0, disk: PROJECTS[0].slug, snow: FRESH_SNOW };
 const CLICKS = {
   pet: (state, now) => ({ pets: state.pets + 1, pettedAt: now }),
   lamp: (state) => ({ lampOn: !state.lampOn }),
   water: (_, now) => ({ wateredAt: now }),
 };
 const isProject = (slug) => PROJECTS.some((project) => project.slug === slug);
+const patches = Array.from({ length: PATCHES }, (_, patch) => patch);
 
 // One shared room, so the next page load anywhere sees the last click.
 export class Room extends DurableObject {
@@ -35,6 +39,11 @@ export class Room extends DurableObject {
     await this.ctx.storage.put("state", { ...state, disk: slug });
   }
 
+  async poke(patch) {
+    const { state } = await this.read();
+    await this.ctx.storage.put("state", { ...state, snow: poke(state.snow, patch, Date.now()) });
+  }
+
   async refresh() {
     const data = await fetchProfile(this.env.GITHUB_TOKEN);
     await this.ctx.storage.put("data", data);
@@ -46,6 +55,8 @@ const PICTURES = {
   room,
   screen,
   shelf,
+  "snow/room": snowRoomLink,
+  ...Object.fromEntries(patches.map((patch) => [`snow/${patch}`, (view) => snowPatch({ ...view, patch })])),
   ...Object.fromEntries(BUTTON_NAMES.map((name) => [`button/${name}`, (view) => button({ ...view, name })])),
   ...Object.fromEntries(PROJECTS.map(({ slug }) => [`disk/${slug}`, (view) => disk({ ...view, slug })])),
   ...Object.fromEntries(UPSTREAMS.map(({ slug }) => [`merged/${slug}`, (view) => merged({ ...view, slug })])),
@@ -76,6 +87,13 @@ export default {
       if (isPerson(request)) await shared.load(slug);
       return redirect(`${PROFILE}#pick-a-disk`);
     }
+    if (path.startsWith("poke/")) {
+      const patch = patches.find((number) => path === `poke/${number}`);
+      if (patch === undefined) return new Response("Not found", { status: 404 });
+      if (isPerson(request)) await shared.poke(patch);
+      return redirect(`${PROFILE}#pick-a-disk`);
+    }
+    if (path === "play") return new Response(play, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300", "x-content-type-options": "nosniff" } });
     if (path === "open") {
       const { state } = await shared.read();
       const project = PROJECTS.find(({ slug }) => slug === state.disk);
