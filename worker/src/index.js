@@ -4,44 +4,18 @@ import pixelFont from "../../assets/fonts/jersey-10-latin-400-normal.woff2";
 import monoFont from "../../assets/fonts/jetbrains-mono-latin-500-normal.woff2";
 import roomArt from "../../assets/art/after-hours.webp";
 import { PROFILE, PROJECTS, UPSTREAMS } from "./content.js";
-import { BUTTON_NAMES, button, disk, merged, room, screen, shelf, snowPatch, snowRoomLink } from "./draw.js";
+import { desk, dhakaTime, disk, door, merged, room, shelf } from "./draw.js";
 import { fetchProfile } from "./github.js";
 import playPage from "./play.html";
-import { FRESH_SNOW, PATCHES, poke } from "./snow.js";
 
 const base64 = (buffer) => new Uint8Array(buffer).toBase64();
 const assets = { word: base64(wordFont), pixel: base64(pixelFont), mono: base64(monoFont), room: base64(roomArt) };
 const play = playPage.replace("%WORD%", assets.word).replace("%PIXEL%", assets.pixel);
 
-const NEW_ROOM = { lampOn: true, pets: 0, pettedAt: 0, wateredAt: 0, disk: PROJECTS[0].slug, snow: FRESH_SNOW };
-const CLICKS = {
-  pet: (state, now) => ({ pets: state.pets + 1, pettedAt: now }),
-  lamp: (state) => ({ lampOn: !state.lampOn }),
-  water: (_, now) => ({ wateredAt: now }),
-};
-const isProject = (slug) => PROJECTS.some((project) => project.slug === slug);
-const patches = Array.from({ length: PATCHES }, (_, patch) => patch);
-
-// One shared room, so the next page load anywhere sees the last click.
+// Keeps the last good answer from GitHub.
 export class Room extends DurableObject {
   async read() {
-    const [state, data] = await Promise.all([this.ctx.storage.get("state"), this.ctx.storage.get("data")]);
-    return { state: { ...NEW_ROOM, ...state }, data: data ?? (await this.refresh()) };
-  }
-
-  async click(name) {
-    const { state } = await this.read();
-    await this.ctx.storage.put("state", { ...state, ...CLICKS[name](state, Date.now()) });
-  }
-
-  async load(slug) {
-    const { state } = await this.read();
-    await this.ctx.storage.put("state", { ...state, disk: slug });
-  }
-
-  async poke(patch) {
-    const { state } = await this.read();
-    await this.ctx.storage.put("state", { ...state, snow: poke(state.snow, patch, Date.now()) });
+    return (await this.ctx.storage.get("data")) ?? this.refresh();
   }
 
   async refresh() {
@@ -53,19 +27,26 @@ export class Room extends DurableObject {
 
 const PICTURES = {
   room,
-  screen,
+  door,
+  desk,
   shelf,
-  "snow/room": snowRoomLink,
-  ...Object.fromEntries(patches.map((patch) => [`snow/${patch}`, (view) => snowPatch({ ...view, patch })])),
-  ...Object.fromEntries(BUTTON_NAMES.map((name) => [`button/${name}`, (view) => button({ ...view, name })])),
   ...Object.fromEntries(PROJECTS.map(({ slug }) => [`disk/${slug}`, (view) => disk({ ...view, slug })])),
   ...Object.fromEntries(UPSTREAMS.map(({ slug }) => [`merged/${slug}`, (view) => merged({ ...view, slug })])),
 };
 
-const redirect = (location) => new Response(null, { status: 302, headers: { location, "cache-control": "no-store" } });
+// GitHub's image proxy keeps a copy unless every one of these is set.
+const FRESH = { "cache-control": "no-cache, no-store, must-revalidate, max-age=0", "x-content-type-options": "nosniff" };
 
-// Crawlers and link previews also open links. Only a person's click counts.
-const isPerson = (request) => request.headers.get("sec-fetch-mode") === "navigate" && !request.headers.has("sec-purpose");
+function playRoom(data) {
+  const now = Date.now();
+  const { winter } = dhakaTime(now);
+  const page = play
+    .replace("%SEASON%", winter ? "winter" : "")
+    .replace("%TITLE%", winter ? "Snow day?" : "Come in.")
+    .replace("%HINT%", winter ? "Drag the snow. Throw it. Tap the cat, the lamp and the plant." : "Tap the cat, the lamp and the plant.")
+    .replace("%ROOM%", () => room({ data, now, play: true, assets }));
+  return new Response(page, { headers: { ...FRESH, "content-type": "text/html; charset=utf-8" } });
+}
 
 export default {
   async fetch(request, env) {
@@ -74,38 +55,14 @@ export default {
     const path = pathname.slice(1);
     const shared = env.ROOM.getByName("siam");
 
+    if (path === "play") return playRoom(await shared.read());
     if (path === "robots.txt") return new Response("User-agent: *\nDisallow: /\n");
-    if (path === "") return redirect(PROFILE);
-
-    if (Object.hasOwn(CLICKS, path)) {
-      if (isPerson(request)) await shared.click(path);
-      return redirect(PROFILE);
-    }
-    if (path.startsWith("load/")) {
-      const slug = path.slice("load/".length);
-      if (!isProject(slug)) return new Response("Not found", { status: 404 });
-      if (isPerson(request)) await shared.load(slug);
-      return redirect(`${PROFILE}#pick-a-disk`);
-    }
-    if (path.startsWith("poke/")) {
-      const patch = patches.find((number) => path === `poke/${number}`);
-      if (patch === undefined) return new Response("Not found", { status: 404 });
-      if (isPerson(request)) await shared.poke(patch);
-      return redirect(`${PROFILE}#pick-a-disk`);
-    }
-    if (path === "play") return new Response(play, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300", "x-content-type-options": "nosniff" } });
-    if (path === "open") {
-      const { state } = await shared.read();
-      const project = PROJECTS.find(({ slug }) => slug === state.disk);
-      return redirect(project.url ?? `${PROFILE}/${project.repo}`);
-    }
+    if (!path.endsWith(".svg")) return Response.redirect(PROFILE, 302);
 
     const name = path.replace(/\.svg$/, "");
-    if (!path.endsWith(".svg") || !Object.hasOwn(PICTURES, name)) return new Response("Not found", { status: 404 });
-    const { state, data } = await shared.read();
+    if (!Object.hasOwn(PICTURES, name)) return new Response("Not found", { status: 404 });
     const picture = PICTURES[name]({
-      state,
-      data,
+      data: await shared.read(),
       assets,
       now: Date.now(),
       phone: searchParams.has("phone"),
@@ -113,14 +70,7 @@ export default {
       size: ["phone", "mid"].find((size) => searchParams.has(size)) ?? "wide",
       theme: searchParams.has("light") ? "light" : "dark",
     });
-    return new Response(picture, {
-      headers: {
-        "content-type": "image/svg+xml; charset=utf-8",
-        // GitHub's image proxy keeps a copy unless every one of these is set.
-        "cache-control": "no-cache, no-store, must-revalidate, max-age=0",
-        "x-content-type-options": "nosniff",
-      },
-    });
+    return new Response(picture, { headers: { ...FRESH, "content-type": "image/svg+xml; charset=utf-8" } });
   },
 
   async scheduled(_controller, env) {

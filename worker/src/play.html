@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Snow day</title>
-<meta name="description" content="Roll snowballs on Siam's desk.">
+<title>Siam's room</title>
+<meta name="description" content="Pet the cat, switch the lamp and water the plant in Siam's room.">
 <style>
 @font-face{font-family:Word;src:url(data:font/woff2;base64,%WORD%) format("woff2")}
 @font-face{font-family:Pixel;src:url(data:font/woff2;base64,%PIXEL%) format("woff2")}
@@ -13,8 +13,18 @@ html,body{height:100%;margin:0}
 body{background:#000;color:#fff;font:22px/1.2 Pixel,monospace;overflow:hidden;display:grid;place-items:center;user-select:none;-webkit-user-select:none;touch-action:none}
 main{width:min(846px,calc(100vw - 32px));padding-bottom:7vh}
 h1{font:400 clamp(44px,8vw,76px)/1 Word,monospace;text-align:center;margin:0 0 6px;color:#fff0dc}
-p{text-align:center;margin:0 0 clamp(72px,12vh,104px);color:#c9b3d6}
-img{display:block;width:100%;height:auto;-webkit-user-drag:none}
+p{text-wrap:balance;text-align:center;margin:0 0 clamp(72px,12vh,104px);color:#c9b3d6}
+#room svg[role=img]{display:block;width:100%;height:auto}
+.spot{cursor:pointer;outline:none}.spot:focus-visible{stroke:#85fada;stroke-width:4}
+.lit,.unlit,.asleep,.awake{transition:opacity 180ms ease}
+.unlit,.awake,.hearts,.drops{opacity:0}
+.dark .unlit,.petted .awake{opacity:1}.dark .lit,.petted .asleep{opacity:0}
+.hearts path,.drops rect{animation:none}
+.petted .hearts,.wet .drops{opacity:1}
+.petted .hearts path{animation:rise 1.8s steps(12) both}.petted .hearts path:nth-child(2){animation-delay:.2s}.petted .hearts path:nth-child(3){animation-delay:.4s}
+.wet .drops rect{animation:fall .9s steps(9) 2 both}.wet .drops rect:nth-child(2n){animation-delay:.15s}.wet .drops rect:nth-child(3n){animation-delay:.3s}
+body:not(.winter) .winter-only{display:none}
+body:not(.winter) p{margin-bottom:32px}
 nav{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,2vw,20px);margin-top:clamp(56px,9vh,84px)}
 nav a,nav button{font:inherit;color:#fff0dc;background:#2a1238;border:0;border-radius:0;padding:15px 8px 17px;text-align:center;text-decoration:none;cursor:pointer;box-shadow:inset 0 3px #4a2560,inset 0 -4px #16071f}
 nav a:active,nav button:active{transform:translateY(2px)}
@@ -23,15 +33,15 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixelated
 @media(max-width:600px){body{font-size:18px}}
 </style>
 </head>
-<body>
+<body class="%SEASON%">
 <main>
-<h1>Snow day?</h1>
-<p>Drag through the snow. Throw it. Stack three.</p>
-<img data-ledge src="/room.svg" width="1254" height="416" alt="Siam's room with snow on top" draggable="false">
+<h1>%TITLE%</h1>
+<p>%HINT%</p>
+<div id="room" data-ledge="deep">%ROOM%</div>
 <nav>
 <a data-ledge href="https://github.com/EhsanulHaqueSiam">Back to GitHub</a>
 <a data-ledge href="https://ehsiam.me">Portfolio</a>
-<button data-ledge type="button" id="fresh">Fresh snow</button>
+<button class="winter-only" data-ledge type="button" id="fresh">Fresh snow</button>
 </nav>
 </main>
 <canvas aria-hidden="true"></canvas>
@@ -41,7 +51,7 @@ const CELL = 4, GRAVITY = 150, BIGGEST = 17, DEEPEST = 15, THIN = 0.7;
 const canvas = document.querySelector("canvas"), ctx = canvas.getContext("2d");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const clamp = (v, low, high) => Math.min(high, Math.max(low, v));
-let W, H, ledges, flakes, balls = [], puffs = [], held = null, pointer = { x: 0, y: 0, vx: 0, vy: 0, at: 0 };
+let W, H, ledges = [], flakes, balls = [], puffs = [], held = null, pointer = { x: 0, y: 0, vx: 0, vy: 0, at: 0 };
 
 function layout() {
   W = canvas.width = Math.ceil(innerWidth / CELL);
@@ -54,7 +64,7 @@ function layout() {
   });
   ledges = [...document.querySelectorAll("[data-ledge]")].map((element) => {
     const box = element.getBoundingClientRect();
-    return ledge(Math.round(box.left / CELL), Math.round(box.top / CELL), Math.round(box.width / CELL), element.tagName === "IMG" ? 8 : 5);
+    return ledge(Math.round(box.left / CELL), Math.round(box.top / CELL), Math.round(box.width / CELL), element.dataset.ledge ? 8 : 5);
   });
   ledges.push(ledge(0, H, W, 5));
   flakes = Array.from({ length: Math.round(W * H / 420) }, () => ({ x: Math.random() * W, y: Math.random() * H, v: 6 + Math.random() * 13, sway: Math.random() * 6 }));
@@ -224,7 +234,31 @@ let grabbed = false;
 addEventListener("pointerdown", () => { grabbed = Boolean(held); });
 addEventListener("click", (event) => { if (grabbed && event.detail) { event.preventDefault(); event.stopPropagation(); } }, true);
 document.querySelector("#fresh").addEventListener("click", () => { balls = []; layout(); });
-addEventListener("resize", () => { balls = []; layout(); });
+addEventListener("resize", () => { if (ledges.length) { balls = []; layout(); } });
+
+const room = document.querySelector("#room");
+const replay = (name) => { room.classList.remove(name); void room.offsetWidth; room.classList.add(name); };
+let nap;
+const touch = {
+  cat() { replay("petted"); clearTimeout(nap); nap = setTimeout(() => room.classList.remove("petted"), 6000); },
+  lamp() { room.classList.toggle("dark"); },
+  plant() { replay("wet"); },
+};
+room.addEventListener("click", (event) => touch[event.target.dataset?.spot]?.());
+room.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" && event.key !== " ") return;
+  event.preventDefault();
+  touch[event.target.dataset?.spot]?.();
+});
+// On a phone, show only the room itself, so the cat is big enough to tap.
+const picture = room.querySelector("svg"), crop = matchMedia("(max-width:600px)");
+const fit = () => {
+  const [x, width] = crop.matches ? [524, 730] : [0, 1254];
+  picture.setAttribute("viewBox", `${x} 0 ${width} 416`);
+  picture.setAttribute("width", width);
+};
+crop.addEventListener("change", fit);
+fit();
 
 let last = performance.now();
 function frame(now) {
@@ -233,7 +267,7 @@ function frame(now) {
   step(dt); draw();
   requestAnimationFrame(frame);
 }
-document.fonts.ready.then(() => { layout(); requestAnimationFrame(frame); });
+if (document.body.classList.contains("winter")) document.fonts.ready.then(() => { layout(); requestAnimationFrame(frame); });
 </script>
 </body>
 </html>

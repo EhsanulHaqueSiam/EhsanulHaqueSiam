@@ -1,15 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { PROJECTS, UPSTREAMS } from "../src/content.js";
-import { BUTTON_NAMES, button, dhakaTime, disk, merged, quietStretch, room, screen, shelf, snowPatch, snowRoomLink } from "../src/draw.js";
+import { desk, dhakaTime, disk, door, merged, quietStretch, room, shelf } from "../src/draw.js";
 import { plainTitle, shape, streak } from "../src/github.js";
-import { FRESH_SNOW, PATCHES, poke } from "../src/snow.js";
 
 const NOW = Date.parse("2026-12-23T11:04:00Z");
 const SUMMER = Date.parse("2026-07-01T11:04:00Z");
-const HOUR = 3_600_000;
 const assets = { word: "", pixel: "", mono: "", room: "" };
-const state = { lampOn: true, pets: 0, pettedAt: 0, wateredAt: 0, disk: "tastebase", snow: FRESH_SNOW };
 
 function response({ t3Titles = ["fix(web): tabs <b> & \"quotes\" close"] } = {}) {
   const weeks = Array.from({ length: 53 }, (_, w) => ({
@@ -51,62 +48,33 @@ test("bad answers from GitHub are rejected, so the last good numbers stay", () =
 });
 
 test("the window follows Dhaka time", () => {
-  assert.deepEqual(dhakaTime(NOW), { clock: "17:04", sky: "dusk", winter: true });
+  assert.deepEqual(dhakaTime(NOW), { clock: "17:04", sky: "dusk", lampOn: true, winter: true });
   assert.equal(dhakaTime(Date.parse("2026-12-23T18:30:00Z")).sky, "night");
   assert.equal(dhakaTime(Date.parse("2026-12-23T00:00:00Z")).sky, "morning");
   assert.equal(dhakaTime(Date.parse("2026-12-23T05:00:00Z")).sky, "noon");
 });
 
-test("clicks change the room, and wear off", () => {
-  const data = shape(response());
-  const draw = (change, now = NOW) => room({ data, state: { ...state, ...change }, now, assets });
-  assert.match(draw({}), /lamp is on and the cat is asleep/);
-  assert.match(draw({ lampOn: false }), /lamp is off/);
-  assert.match(draw({ pettedAt: NOW - 5_000 }), /class="hearts"/);
-  assert.match(draw({ pettedAt: NOW - 5 * 60_000 }), /cat is awake/);
-  assert.match(draw({ pettedAt: NOW - 11 * 60_000 }), /cat is asleep/);
-  const plant = (wateredAt) => button({ name: "plant", state: { ...state, wateredAt }, now: NOW, assets });
-  assert.match(plant(0), /thirsty/);
-  assert.match(plant(NOW - 1_000), /just watered/);
-  assert.match(plant(NOW - 13 * 3_600_000), /thirsty/);
+test("the lamp is off only before dawn", () => {
+  const lampAt = (utc) => dhakaTime(Date.parse(`2026-12-23T${utc}:00Z`)).lampOn;
+  assert.deepEqual([lampAt("19:59"), lampAt("20:00"), lampAt("22:59"), lampAt("23:00")], [true, false, false, true]);
 });
 
-test("snow is scooped into a ball that grows as it rolls through fresh snow", () => {
-  let snow = poke(FRESH_SNOW, 0, NOW);
-  assert.deepEqual(snow.balls, [1, 0, 0, 0, 0, 0]);
-  snow = poke(snow, 0, NOW);
-  assert.deepEqual(snow.balls, [0, 2, 0, 0, 0, 0]);
-  snow = poke(poke(snow, 1, NOW), 2, NOW);
-  assert.deepEqual(snow.balls, [0, 0, 0, 4, 0, 0]);
+test("the monitor shows every project, one after another", () => {
+  const picture = desk({ data: shape(response()), now: NOW, theme: "dark", assets });
+  for (const { name } of PROJECTS) assert.ok(picture.includes(`>${name}</text>`), name);
+  assert.equal(picture.match(/class="show first"/g).length, 2);
 });
 
-test("a ball gains nothing on a cleared patch until snow has fallen again", () => {
-  const cleared = { ...FRESH_SNOW, balls: [1, 0, 0, 0, 0, 0], clearedAt: [NOW, NOW, 0, 0, 0, 0] };
-  assert.equal(poke(cleared, 0, NOW + 60_000).balls[1], 1);
-  assert.equal(poke(cleared, 0, NOW + 2 * HOUR).balls[1], 2);
-});
-
-test("two balls that meet become one", () => {
-  const { balls } = poke({ ...FRESH_SNOW, balls: [2, 1, 0, 0, 0, 0], clearedAt: [NOW, NOW, 0, 0, 0, 0] }, 0, NOW);
-  assert.deepEqual(balls, [0, 3, 0, 0, 0, 0]);
-});
-
-test("three balls make a snowman, and clicking a finished one knocks it down", () => {
-  let snow = { ...FRESH_SNOW, balls: [0, 0, 0, 0, 2, 0] };
-  snow = poke(snow, 4, NOW);
-  assert.deepEqual([snow.parts, snow.snowmen, snow.balls[4]], [1, 0, 0]);
-  snow = poke(poke(snow, 5, NOW), 5, NOW);
-  assert.deepEqual([snow.parts, snow.snowmen], [3, 1]);
-  assert.deepEqual([poke(snow, 5, NOW).parts, poke(snow, 5, NOW).snowmen], [0, 1]);
+test("the room page gets every state and a spot for each thing to touch", () => {
+  const picture = room({ data: shape(response()), now: NOW, play: true, assets });
+  for (const part of ['class="lit"', 'class="unlit"', 'class="awake"', 'class="hearts"', 'class="drops"', 'data-spot="cat"', 'data-spot="lamp"', 'data-spot="plant"']) assert.ok(picture.includes(part), part);
 });
 
 test("snow is only there from December to February", () => {
   const data = shape(response());
-  const pictures = (now) => [room({ data, state, now, assets }), screen({ data, state, now, assets }), shelf({ data, now, theme: "dark", assets }), disk({ slug: "polashi", state, now, assets }), button({ name: "lamp", state, now, assets })].join("");
+  const pictures = (now) => [room({ data, now, assets }), desk({ data, now, theme: "dark", assets }), shelf({ data, now, theme: "dark", assets }), disk({ slug: "polashi", now, assets }), door({ now, assets })].join("");
   assert.match(pictures(NOW), /#eef4fc/);
   assert.doesNotMatch(pictures(SUMMER), /#eef4fc|class="fall"/);
-  assert.match(snowPatch({ patch: 0, state, now: SUMMER, theme: "dark", assets }), /height="1"/);
-  assert.match(snowRoomLink({ now: SUMMER, assets }), /height="1"/);
   assert.equal(dhakaTime(Date.parse("2027-02-28T17:59:00Z")).winter, true);
   assert.equal(dhakaTime(Date.parse("2027-02-28T18:00:00Z")).winter, false);
 });
@@ -121,17 +89,9 @@ test("every picture is well-formed text with no missing values", () => {
   const data = shape(response());
   const pictures = [];
   for (const now of [NOW, SUMMER]) for (const phone of [false, true]) {
-    pictures.push(room({ data, state, now, phone, assets }), snowRoomLink({ now, phone, assets }));
-    for (const name of BUTTON_NAMES) pictures.push(button({ name, state, now, phone, assets }));
-    for (const { slug } of PROJECTS) pictures.push(screen({ data, state: { ...state, disk: slug }, now, phone, assets }), disk({ slug, state, now, small: phone, assets }));
-    for (const theme of ["dark", "light"]) {
-      pictures.push(shelf({ data, now, phone, theme, assets }));
-      let snow = FRESH_SNOW;
-      for (const click of [0, 0, 1, 2, 5, 5, 5, 3]) {
-        snow = poke(snow, click, now);
-        for (let patch = 0; patch < PATCHES; patch++) pictures.push(snowPatch({ patch, state: { ...state, snow }, now, phone, theme, assets }));
-      }
-    }
+    pictures.push(room({ data, now, phone, assets }), door({ now, phone, assets }));
+    for (const { slug } of PROJECTS) pictures.push(disk({ slug, now, small: phone, assets }));
+    for (const theme of ["dark", "light"]) pictures.push(shelf({ data, now, phone, theme, assets }), desk({ data, now, phone, theme, assets }));
   }
   for (const { slug } of UPSTREAMS) {
     for (const size of ["phone", "mid", "wide"]) pictures.push(merged({ slug, data, size, theme: "light" }));
