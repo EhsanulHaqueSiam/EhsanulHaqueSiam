@@ -103,7 +103,7 @@ export function ridgeSize(phone) {
 const patchOf = (i, size) => Math.min(YARD, Math.floor((i * CELL) / size.patch));
 
 function depth(i, size, snow, now) {
-  const full = Math.max(2, Math.round(8 * lump(i)) - (i < 2 || i > size.cells - 3 ? 1 : 0));
+  const full = Math.max(2, Math.round(4 + 4 * lump(i / 2)) - (i < 2 || i > size.cells - 3 ? 1 : 0));
   return Math.max(1, Math.round(full * refill(snow.clearedAt[patchOf(i, size)], now)));
 }
 
@@ -135,7 +135,7 @@ export function ridge({ snow, now, phone, theme }) {
     ? columns(size.cells, (i) => {
       if (patchOf(i, size) !== cleared) return "";
       const delay = Math.round(((i * CELL - cleared * size.patch) / size.patch) * 900);
-      return `<path class="melt" style="animation-delay:${delay}ms" d="${column(i, Math.max(2, Math.round(7 * lump(i))))}" fill="${colors.top}"/>`;
+      return `<path class="melt" style="animation-delay:${delay}ms" d="${column(i, Math.max(2, Math.round(4 + 3 * lump(i / 2))))}" fill="${colors.top}"/>`;
     })
     : "";
 

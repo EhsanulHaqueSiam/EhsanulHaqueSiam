@@ -154,7 +154,7 @@ export function disk({ slug, state, now, small, assets }) {
   const { label, name, color } = PROJECTS.find((project) => project.slug === slug);
   const loaded = state.disk === slug;
   const { winter } = dhakaTime(now);
-  const [width, height] = small ? [92, 92] : [141, 141];
+  const [width, height] = small ? [92, 92] : [136, 136];
   const text = label.length > 1
     ? `<text x="66" y="84" font-size="20">${label[0]}</text><text x="66" y="105" font-size="20">${label[1]}</text>`
     : `<text x="66" y="97" font-size="23">${label[0]}</text>`;

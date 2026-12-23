@@ -72,7 +72,7 @@ export default {
     if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
     const { pathname, searchParams } = new URL(request.url);
     const path = pathname.slice(1);
-    const shared = env.ROOM.getByName("room");
+    const shared = env.ROOM.getByName("siam");
 
     if (path === "robots.txt") return new Response("User-agent: *\nDisallow: /\n");
     if (path === "") return redirect(PROFILE);
@@ -124,6 +124,6 @@ export default {
   },
 
   async scheduled(_controller, env) {
-    await env.ROOM.getByName("room").refresh();
+    await env.ROOM.getByName("siam").refresh();
   },
 };
