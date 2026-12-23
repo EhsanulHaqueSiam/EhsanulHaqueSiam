@@ -1,0 +1,15 @@
+{
+  "name": "github-profile",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-20",
+  // Ehsanul.siamdev@gmail.com's account. The Mac mini's Wrangler login is the office one, so deploy from omarchy.
+  "account_id": "43b347fb07e1bd9afbb4d1bad49dae0a",
+  "workers_dev": true,
+  "preview_urls": false,
+  "rules": [{ "type": "Data", "globs": ["**/*.woff2", "**/*.webp"], "fallthrough": false }],
+  "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "secrets": { "required": ["GITHUB_TOKEN"] },
+  "observability": { "enabled": true, "traces": { "enabled": true } }
+}

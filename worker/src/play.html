@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snow day</title>
+<meta name="description" content="Roll snowballs on Siam's desk.">
+<style>
+@font-face{font-family:Word;src:url(data:font/woff2;base64,%WORD%) format("woff2")}
+@font-face{font-family:Pixel;src:url(data:font/woff2;base64,%PIXEL%) format("woff2")}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#000;color:#fff;font:22px/1.2 Pixel,monospace;overflow:hidden;display:grid;place-items:center;user-select:none;-webkit-user-select:none;touch-action:none}
+main{width:min(846px,calc(100vw - 32px));padding-bottom:7vh}
+h1{font:400 clamp(44px,8vw,76px)/1 Word,monospace;text-align:center;margin:0 0 6px;color:#fff0dc}
+p{text-align:center;margin:0 0 clamp(72px,12vh,104px);color:#c9b3d6}
+img{display:block;width:100%;height:auto;-webkit-user-drag:none}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,2vw,20px);margin-top:clamp(56px,9vh,84px)}
+nav a,nav button{font:inherit;color:#fff0dc;background:#2a1238;border:0;border-radius:0;padding:15px 8px 17px;text-align:center;text-decoration:none;cursor:pointer;box-shadow:inset 0 3px #4a2560,inset 0 -4px #16071f}
+nav a:active,nav button:active{transform:translateY(2px)}
+a:focus-visible,button:focus-visible{outline:3px solid #85fada;outline-offset:3px}
+canvas{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixelated;pointer-events:none}
+@media(max-width:600px){body{font-size:18px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Snow day?</h1>
+<p>Drag through the snow. Throw it. Stack three.</p>
+<img data-ledge src="/room.svg" width="1254" height="416" alt="Siam's room with snow on top" draggable="false">
+<nav>
+<a data-ledge href="https://github.com/EhsanulHaqueSiam">Back to GitHub</a>
+<a data-ledge href="https://ehsiam.me">Portfolio</a>
+<button data-ledge type="button" id="fresh">Fresh snow</button>
+</nav>
+</main>
+<canvas aria-hidden="true"></canvas>
+<script>
+// The snow lives on a grid of 4px cells. All lengths below are in cells, all speeds in cells per second.
+const CELL = 4, GRAVITY = 150, BIGGEST = 17, DEEPEST = 15, THIN = 0.7;
+const canvas = document.querySelector("canvas"), ctx = canvas.getContext("2d");
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clamp = (v, low, high) => Math.min(high, Math.max(low, v));
+let W, H, ledges, flakes, balls = [], puffs = [], held = null, pointer = { x: 0, y: 0, vx: 0, vy: 0, at: 0 };
+
+function layout() {
+  W = canvas.width = Math.ceil(innerWidth / CELL);
+  H = canvas.height = Math.ceil(innerHeight / CELL);
+  const ledge = (x, y, width, depth) => ({
+    x, y, snow: Float32Array.from({ length: width }, (_, i) => {
+      const edge = Math.min(1, (Math.min(i, width - 1 - i) + 1.5) / 4);
+      return edge * depth * (0.8 + 0.22 * Math.sin((i + x) / 7) + 0.14 * Math.sin((i + x) / 2.9));
+    }),
+  });
+  ledges = [...document.querySelectorAll("[data-ledge]")].map((element) => {
+    const box = element.getBoundingClientRect();
+    return ledge(Math.round(box.left / CELL), Math.round(box.top / CELL), Math.round(box.width / CELL), element.tagName === "IMG" ? 8 : 5);
+  });
+  ledges.push(ledge(0, H, W, 5));
+  flakes = Array.from({ length: Math.round(W * H / 420) }, () => ({ x: Math.random() * W, y: Math.random() * H, v: 6 + Math.random() * 13, sway: Math.random() * 6 }));
+}
+
+const surface = (ledge, x) => ledge.y - ledge.snow[clamp(Math.round(x) - ledge.x, 0, ledge.snow.length - 1)];
+const over = (ledge, x) => x >= ledge.x && x < ledge.x + ledge.snow.length;
+
+// Takes the snow a ball is pushed through and packs it onto the ball.
+function pack(ledge, ball) {
+  let taken = 0;
+  for (let x = Math.ceil(ball.x - ball.r); x <= ball.x + ball.r; x++) {
+    if (!over(ledge, x)) continue;
+    const i = x - ledge.x;
+    const bottom = ball.y + Math.sqrt(Math.max(0, ball.r ** 2 - (x - ball.x) ** 2));
+    const cut = Math.min(ledge.snow[i] - THIN, bottom - (ledge.y - ledge.snow[i]));
+    if (cut > 0 && ball.y < ledge.y) { ledge.snow[i] -= cut; taken += cut; }
+  }
+  ball.r = Math.min(BIGGEST, Math.sqrt(ball.r ** 2 + taken / Math.PI));
+}
+
+function burst(ball) {
+  for (let i = 0; i < ball.r * 5; i++) {
+    const turn = Math.random() * 2 * Math.PI, push = Math.random() * 45;
+    puffs.push({ x: ball.x + Math.cos(turn) * ball.r * 0.7, y: ball.y + Math.sin(turn) * ball.r * 0.7, vx: Math.cos(turn) * push + ball.vx * 0.3, vy: Math.sin(turn) * push - 25, snow: ball.r / 7 });
+  }
+  balls.filter((other) => other.on === ball).forEach((other) => { other.on = null; });
+  balls = balls.filter((other) => other !== ball);
+}
+
+function settle(ledge) {
+  const { snow } = ledge;
+  for (let i = 1; i < snow.length; i++) {
+    const slope = snow[i] - snow[i - 1];
+    if (Math.abs(slope) > 1.8) { const move = (slope - Math.sign(slope) * 1.8) * 0.22; snow[i] -= move; snow[i - 1] += move; }
+  }
+}
+
+function land(x, y, snow) {
+  const ledge = ledges.find((l) => over(l, x) && y >= surface(l, x) && y < l.y + 3);
+  if (!ledge) return false;
+  const i = clamp(Math.round(x) - ledge.x, 0, ledge.snow.length - 1);
+  ledge.snow[i] = Math.min(DEEPEST, ledge.snow[i] + snow);
+  return true;
+}
+
+function moveBall(ball, dt) {
+  if (ball === held) {
+    ball.vx = pointer.vx; ball.vy = pointer.vy;
+    ball.turn += (pointer.x - ball.x) / ball.r;
+    ball.x = pointer.x; ball.y = pointer.y;
+    for (const ledge of ledges) {
+      if (!over(ledge, ball.x) || pointer.y > ledge.y + 1) continue;
+      ball.y = Math.min(ball.y, ledge.y - ball.r);
+      pack(ledge, ball);
+    }
+    return;
+  }
+  if (ball.on) {
+    const gap = (ball.r + ball.on.r) * 0.84;
+    ball.x += (ball.on.x - ball.x) * 0.25; ball.y = ball.on.y - gap; ball.vx = ball.vy = 0;
+    return;
+  }
+  const before = ball.y + ball.r;
+  ball.vy += GRAVITY * dt;
+  ball.x += ball.vx * dt; ball.y += ball.vy * dt; ball.turn += (ball.vx * dt) / ball.r;
+  if (ball.x < ball.r || ball.x > W - ball.r) { ball.x = clamp(ball.x, ball.r, W - ball.r); ball.vx *= -0.5; }
+  for (const ledge of ledges) {
+    if (!over(ledge, ball.x)) continue;
+    const i = clamp(Math.round(ball.x) - ledge.x, 0, ledge.snow.length - 1);
+    const rest = ledge.y - ledge.snow[i] * 0.45;
+    if (ball.y + ball.r < rest || before > ledge.y + 1.5 && before > rest + 2) continue;
+    if (ball.vy > 150) { burst(ball); return; }
+    ball.y = rest - ball.r;
+    ball.vy = ball.vy > 45 ? -ball.vy * 0.18 : 0;
+    ball.vx *= 1 - 1.6 * dt;
+    if (Math.abs(ball.vx) > 2) pack(ledge, ball); else ball.vx = 0;
+  }
+}
+
+function meet(a, b) {
+  if (a.on === b || b.on === a) return;
+  const dx = b.x - a.x, dy = b.y - a.y, gap = Math.hypot(dx, dy) || 0.01, reach = a.r + b.r;
+  if (gap >= reach) return;
+  const speed = Math.hypot(a.vx - b.vx, a.vy - b.vy);
+  if (speed > 170) { burst(a.r < b.r ? a : b); return; }
+  const [upper, lower] = dy > 0 ? [a, b] : [b, a];
+  const taken = balls.some((ball) => ball.on === lower);
+  if (upper !== held && !upper.on && !taken && Math.abs(dy) > gap * 0.62) { upper.on = lower; return; }
+  const push = ((reach - gap) / gap) * 0.5;
+  for (const [ball, side] of [[a, -1], [b, 1]]) if (ball !== held && !ball.on) { ball.x += dx * push * side; ball.vx += dx * side * 1.5; }
+}
+
+function step(dt) {
+  if (!calm) for (const flake of flakes) {
+    flake.y += flake.v * dt; flake.x += Math.sin(flake.y / 9 + flake.sway) * 3 * dt;
+    if (land(flake.x, flake.y, 0.3) || flake.y > H) { flake.y = -2; flake.x = Math.random() * W; }
+  }
+  puffs = puffs.filter((puff) => {
+    puff.vy += GRAVITY * dt; puff.x += puff.vx * dt; puff.y += puff.vy * dt;
+    return puff.y < H + 4 && !(puff.vy > 0 && land(puff.x, puff.y, puff.snow));
+  });
+  for (const ball of [...balls]) moveBall(ball, dt);
+  for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) if (balls[i] && balls[j]) meet(balls[i], balls[j]);
+  ledges.forEach(settle);
+}
+
+const dot = (x, y, w, h, color) => { ctx.fillStyle = color; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+
+function drawBall(ball) {
+  const r = Math.round(ball.r), x = Math.round(ball.x), y = Math.round(ball.y);
+  for (let row = -r; row < r; row++) {
+    const half = Math.round(Math.sqrt(r * r - (row + 0.5) ** 2));
+    dot(x - half, y + row, half * 2, 1, "#eef4fc");
+    const shade = Math.max(0, Math.round((row + r * 0.35) * 0.55));
+    if (shade) dot(x + half - Math.min(shade, half), y + row, Math.min(shade, half), 1, "#b7cbe6");
+  }
+  for (let i = 0; i < 5; i++) dot(x + Math.cos(ball.turn + i * 2.4) * r * 0.55, y + Math.sin(ball.turn + i * 2.4) * r * 0.55, 1, 1, "#cfdcee");
+}
+
+function dress(top) {
+  const { x, y, r } = top, eye = Math.max(1, Math.round(r / 5));
+  dot(x - r * 0.45, y - r * 0.25, eye, eye, "#2a1a2e"); dot(x + r * 0.25, y - r * 0.25, eye, eye, "#2a1a2e");
+  dot(x, y + r * 0.1, Math.round(r), eye, "#ff8a3d");
+  dot(x - r * 0.85, y + r * 0.72, Math.round(r * 1.7), eye + 1, "#e2573f"); dot(x + r * 0.4, y + r * 0.72, eye + 1, Math.round(r * 0.9), "#e2573f");
+  dot(x - r * 1.05, y - r * 0.9, Math.round(r * 2.1), eye, "#5a2f75"); dot(x - r * 0.65, y - r * 1.75, Math.round(r * 1.3), Math.round(r * 0.9), "#5a2f75"); dot(x - r * 0.65, y - r * 1.15, Math.round(r * 1.3), eye, "#e2573f");
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  for (const flake of flakes) dot(flake.x, flake.y, 1, 1, flake.v > 13 ? "#fff" : "#8f9bb0");
+  for (const { x, y, snow } of ledges) snow.forEach((depth, i) => {
+    const h = Math.max(0, Math.round(depth));
+    if (h) dot(x + i, y - h, 1, h + (depth > 2 ? 1 : 0), "#eef4fc");
+    if (depth > 2) dot(x + i, y + 1, 1, (i * 7) % 5 ? 1 : 2, "#b7cbe6");
+  });
+  for (const ball of balls) drawBall(ball);
+  for (const ball of balls) if (ball.on?.on) dress(ball);
+  for (const puff of puffs) dot(puff.x, puff.y, 1, 1, "#fff");
+}
+
+function point(event) {
+  const now = performance.now(), dt = Math.max(8, now - pointer.at) / 1000, x = event.clientX / CELL, y = event.clientY / CELL;
+  const mix = Math.min(1, dt * 18);
+  pointer = { x, y, at: now, vx: clamp(pointer.vx + ((x - pointer.x) / dt - pointer.vx) * mix, -140, 140), vy: clamp(pointer.vy + ((y - pointer.y) / dt - pointer.vy) * mix, -140, 140) };
+}
+const ballAt = (x, y) => balls.findLast((ball) => Math.hypot(ball.x - x, ball.y - y) < ball.r + 2);
+const snowAt = (x, y) => ledges.find((ledge) => over(ledge, x) && y > surface(ledge, x) - 3 && y < ledge.y + 1.5 && ledge.snow[Math.round(x) - ledge.x] > 1.5);
+
+addEventListener("pointerdown", (event) => {
+  point(event); pointer.vx = pointer.vy = 0;
+  let ball = ballAt(pointer.x, pointer.y);
+  if (!ball && snowAt(pointer.x, pointer.y)) { ball = { x: pointer.x, y: pointer.y, vx: 0, vy: 0, r: 2.5, turn: 0, on: null }; balls.push(ball); if (balls.length > 40) burst(balls[0]); }
+  if (!ball) return;
+  event.preventDefault();
+  ball.on = null; held = ball;
+});
+addEventListener("pointermove", (event) => {
+  point(event);
+  document.body.style.cursor = held ? "grabbing" : ballAt(pointer.x, pointer.y) || snowAt(pointer.x, pointer.y) ? "grab" : "";
+});
+const drop = () => { if (held && performance.now() - pointer.at > 90) held.vx = held.vy = 0; held = null; };
+addEventListener("pointerup", drop);
+addEventListener("pointercancel", drop);
+// Letting go of a ball over a link must not follow the link.
+let grabbed = false;
+addEventListener("pointerdown", () => { grabbed = Boolean(held); });
+addEventListener("click", (event) => { if (grabbed && event.detail) { event.preventDefault(); event.stopPropagation(); } }, true);
+document.querySelector("#fresh").addEventListener("click", () => { balls = []; layout(); });
+addEventListener("resize", () => { balls = []; layout(); });
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.033, (now - last) / 1000);
+  last = now;
+  step(dt); draw();
+  requestAnimationFrame(frame);
+}
+document.fonts.ready.then(() => { layout(); requestAnimationFrame(frame); });
+</script>
+</body>
+</html>

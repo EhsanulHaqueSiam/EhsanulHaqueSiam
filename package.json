@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "render": "node scripts/render.mjs"
+    "render": "node scripts/render.mjs",
+    "test": "node --test worker/test/",
+    "deploy": "npx wrangler@4.177.0 deploy --config worker/wrangler.jsonc"
   }
 }
